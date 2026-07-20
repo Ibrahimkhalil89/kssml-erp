@@ -11,10 +11,9 @@ st.set_page_config(page_title="KSSML ERP System", page_icon="🏭", layout="wide
 # ---------------------------------------------------------
 hide_streamlit_style = """
             <style>
-            /* Streamlit-এর ডিফল্ট মেনু, গিটহাব লোগো, হেডার ও ফুটার সম্পূর্ণ লুকিয়ে ফেলা */
+            /* Streamlit-এর ডিফল্ট মেনু ও ফুটার লুকিয়ে ফেলা হলো (হেডার রাখা হলো মোবাইলের মেনু বাটনের জন্য) */
             #MainMenu {visibility: hidden;}
             footer {visibility: hidden;}
-            header {visibility: hidden;}
             
             /* অ্যাপের কর্পোরেট ব্যাকগ্রাউন্ড কালার */
             .stApp {
@@ -136,7 +135,7 @@ elif user_role == "MD Sir":
 
             st.markdown("---")
             st.markdown("### 📊 Central Database Log")
-            st.dataframe(df, use_container_width=True)
+            st.dataframe(df) # ওয়ার্নিং এড়ানোর জন্য use_container_width রিমুভ করা হয়েছে
             
         else:
             st.info("No data available in the server yet.")
