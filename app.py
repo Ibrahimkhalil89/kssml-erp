@@ -6,7 +6,7 @@ from datetime import date
 # পেজ সেটআপ
 st.set_page_config(page_title="KSSML ERP System", page_icon="🏭", layout="wide")
 
-# CSS ডিজাইন
+# CSS ডিজাইন (UI/UX)
 hide_streamlit_style = """
             <style>
             #MainMenu {visibility: hidden;}
@@ -25,8 +25,10 @@ hide_streamlit_style = """
             """
 st.markdown(hide_streamlit_style, unsafe_allow_html=True)
 
-# ডাটাবেস ফাইল (নতুন কলাম: Shift)
+# ডাটাবেস ফাইল ম্যানেজমেন্ট
 DATA_FILE = "daily_data.csv"
+
+# ফাইল না থাকলে নতুন তৈরি করবে
 if not os.path.exists(DATA_FILE):
     df = pd.DataFrame(columns=["Date", "Shift", "Production_KG", "Electricity_Unit", "Breakdown_Min"])
     df.to_csv(DATA_FILE, index=False)
@@ -34,12 +36,12 @@ if not os.path.exists(DATA_FILE):
 st.markdown("<h2 style='text-align: center; color: #1E3A8A;'>🏭 Khadiza Spinning Mills Limited</h2>", unsafe_allow_html=True)
 st.markdown("<h4 style='text-align: center; color: #6B7280;'>Central ERP & Monitoring System</h4>", unsafe_allow_html=True)
 
-# সাইডবার
+# সাইডবার লগইন
 st.sidebar.markdown("### 🔒 Secure Login")
 user_role = st.sidebar.selectbox("User Role", ["MD Sir", "Floor In-charge"])
 password = st.sidebar.text_input("Password", type="password")
 
-# ফ্লোর ইনচার্জ প্যানেল
+# ফ্লোর ইনচার্জ প্যানেল (ডাটা এন্ট্রি)
 if user_role == "Floor In-charge" and password == "5678":
     st.markdown("### 📝 Daily Floor Data Entry")
     with st.form("data_entry_form"):
@@ -58,23 +60,24 @@ if user_role == "Floor In-charge" and password == "5678":
             new_data.to_csv(DATA_FILE, mode='a', header=False, index=False)
             st.success(f"✅ Data for {shift} Shift synced successfully!")
 
-# এমডি স্যার প্যানেল
+# এমডি স্যার প্যানেল (অ্যানালিটিক্স)
 elif user_role == "MD Sir" and password == "1234":
     st.markdown("### ⚡ Shift-wise Performance Overview")
     df = pd.read_csv(DATA_FILE)
-    if not df.empty:
-        # ফিল্টার অপশন
+    
+    # ডেটা চেক ও এরর প্রিভেনশন
+    if not df.empty and "Shift" in df.columns:
         selected_shift = st.selectbox("Filter by Shift", ["All", "Morning", "Evening", "Night"])
         if selected_shift != "All":
             df = df[df["Shift"] == selected_shift]
         
         st.dataframe(df, use_container_width=True)
         
-        # গ্রাফ
         st.markdown("### 📈 Analytics")
         st.bar_chart(df.groupby("Shift")["Production_KG"].sum())
     else:
-        st.info("No data available.")
+        st.info("No shift-wise data available yet. Please add new entries.")
+        st.dataframe(df)
 
 elif password != "":
     st.error("❌ Authentication Failed!")
